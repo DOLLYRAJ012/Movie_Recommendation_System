@@ -1,192 +1,439 @@
 # 🎬 Movie Recommendation System
 
-A Python-based Movie Recommendation System that helps users discover movies similar to their interests. This project uses **Content-Based Filtering and TF-IDF (Term Frequency–Inverse Document Frequency)** to analyze movie information and identify similar movies.
-
-The system processes movie metadata and generates recommendations based on content similarity.
-
+A Content-Based Movie Recommendation System using Python, NLP, TF-IDF and Cosine Similarity.
 ---
 
 ## 📌 Project Overview
 
-Finding movies that match personal interests can be difficult when thousands of movies are available.
+The **Movie Recommendation System** is a Machine Learning project that recommends movies based on their content and similarities.
 
-The objective of this project is to build a recommendation system that suggests similar movies based on their content.
+It uses movie information such as genres, overview, and taglines to identify movies with similar characteristics.
 
-The system uses text-based movie features to calculate similarity and recommend relevant movies.
+The system applies **Content-Based Filtering**, **Natural Language Processing (NLP)**, **TF-IDF Vectorization**, and **Cosine Similarity** to generate personalized movie recommendations.
+
+The main objective is to help users discover movies similar to the movies they already enjoy.
+
+---
 
 ## 🎯 Project Objectives
 
-- Build a content-based movie recommendation system.
-- Explore and analyze movie metadata.
-- Perform data preprocessing and cleaning.
-- Apply TF-IDF for text feature extraction.
-- Calculate similarity between movies.
-- Generate movie recommendations based on similarity scores.
+- Build a Content-Based Movie Recommendation System.
+- Analyze and preprocess movie metadata.
+- Handle missing values and duplicate records.
+- Extract meaningful information from movie descriptions.
+- Apply NLP techniques for text preprocessing.
+- Convert text data into numerical features using TF-IDF.
+- Calculate similarity between movies using Cosine Similarity.
+- Recommend similar movies based on user input.
+- Save trained components using Pickle for future use.
 
-## ✨ Features
+---
 
-- Movie dataset processing and analysis.
-- Text preprocessing and feature extraction.
-- TF-IDF vectorization.
-- Content-based filtering.
-- Similarity-based movie recommendations.
-- Reusable model components saved using Pickle.
+## ✨ Key Features
+
+- Movie dataset loading and exploration.
+- Data cleaning and preprocessing.
+- Missing value handling.
+- Duplicate record removal.
+- Genre extraction from structured data.
+- Text preprocessing using NLTK.
+- Lowercase conversion and punctuation removal.
+- Stopword removal.
+- Lemmatization.
+- TF-IDF feature extraction.
+- Cosine Similarity calculation.
+- Top-N movie recommendations.
+- Saved machine learning components using Pickle.
+
+---
 
 ## 🛠️ Technologies Used
 
-| Technology | Purpose |
-|---|---|
-| Python | Programming language |
-| Pandas | Data manipulation and analysis |
-| NumPy | Numerical operations |
-| Scikit-learn | Machine learning and TF-IDF |
-| TF-IDF | Text feature extraction |
-| Cosine Similarity | Movie similarity calculation |
-| Jupyter Notebook | Development and experimentation |
-| Pickle | Saving processed data and models |
-| Git & GitHub | Version control and project hosting |
+| Technology        | Purpose                          |
+| ----------------- | -------------------------------- |
+| Python            | Programming language             |
+| Pandas            | Data manipulation and analysis   |
+| NumPy             | Numerical operations             |
+| Matplotlib        | Data visualization               |
+| Seaborn           | Statistical visualization        |
+| Scikit-learn      | Machine Learning                 |
+| NLTK              | Natural Language Processing      |
+| TF-IDF            | Text feature extraction          |
+| Cosine Similarity | Measuring movie similarity       |
+| Jupyter Notebook  | Development environment          |
+| Pickle            | Saving processed data and models |
+| Git & GitHub      | Version control and hosting      |
 
-## 🧠 Recommendation Approach
-
-This project uses **Content-Based Filtering**.
-
-Content-Based Filtering recommends movies by comparing their content and identifying movies with similar features.
-
-### How It Works
-
-1. Load the movie dataset.
-2. Explore and preprocess movie information.
-3. Extract relevant textual features.
-4. Convert text into numerical vectors using TF-IDF.
-5. Calculate similarity between movie vectors.
-6. Identify movies with the highest similarity scores.
-7. Display recommended movies.
-
-### TF-IDF
-
-TF-IDF stands for Term Frequency–Inverse Document Frequency.
-
-It converts textual information into numerical values based on the importance of words.
-
-### Cosine Similarity
-
-Cosine Similarity measures how similar two movie feature vectors are.
-
-A higher similarity score indicates that two movies have more similar content.
+---
 
 ## 📂 Project Structure
 
 ```text
-Movie_recommendation/
+Movie_Recommendation_System/
 │
-├── first.ipynb
+├── movie_recommendation.ipynb
 │
 ├── movies_metadata.csv
 │
 ├── df.pkl
-│
 ├── indices.pkl
-│
 ├── tfidf.pkl
+├── tfidf_matrix.pkl
 │
-└── tfidf_matrix.pkl
+└── README.md
 ```
 
-## 📊 Dataset
+### File Description
+
+| File                         | Description                                                |
+| ---------------------------- | ---------------------------------------------------------- |
+| `movie_recommendation.ipynb` | Main Jupyter Notebook containing the complete project code |
+| `movies_metadata.csv`        | Original movie dataset                                     |
+| `df.pkl`                     | Stores the processed movie DataFrame                       |
+| `indices.pkl`                | Stores movie title and index mapping                       |
+| `tfidf.pkl`                  | Stores the fitted TF-IDF vectorizer                        |
+| `tfidf_matrix.pkl`           | Stores the TF-IDF feature matrix                           |
+| `README.md`                  | Project documentation                                      |
+
+---
+
+## 📊 Dataset Information
 
 **Dataset:** Movies Metadata Dataset
 
-The project uses movie metadata for processing and generating recommendations.
+The project uses movie metadata containing information about different movies.
 
-The dataset contains movie-related information used to identify similarities between movies.
+### Dataset Features
 
-## ⚙️ Installation & Setup
+Some important columns include:
+
+- `title` – Movie name.
+- `overview` – Movie description or storyline.
+- `genres` – Movie categories.
+- `tagline` – Short movie description.
+- `vote_average` – Average movie rating.
+- `popularity` – Movie popularity.
+- `release_date` – Movie release date.
+- `budget` – Movie production budget.
+- `revenue` – Movie revenue.
+
+### Dataset Overview
+
+According to the notebook:
+
+| Description                     |  Value |
+| ------------------------------- | -----: |
+| Total Records (Initial)         | 45,466 |
+| Total Columns                   |     24 |
+| Records After Duplicate Removal | 45,447 |
+| Duplicate Records Removed       |     19 |
+
+The dataset was inspected using Pandas to understand its structure, data types, missing values, and duplicate records.
+
+---
+
+## 🔄 Project Workflow
+
+The recommendation system follows these steps:
+
+```text
+        Movie Dataset
+              |
+              ▼
+      Data Exploration
+              |
+              ▼
+      Data Preprocessing
+              |
+              ▼
+       Feature Selection
+              |
+              ▼
+       Text Processing
+              |
+              ▼
+       NLP Techniques
+              |
+              ▼
+       TF-IDF Vectorization
+              |
+              ▼
+       Cosine Similarity
+              |
+              ▼
+      Similarity Ranking
+              |
+              ▼
+      Movie Recommendations
+```
+
+---
+
+## 🧠 Methodology
+
+### 1. Data Loading and Exploration
+
+The movie dataset is loaded using Pandas.
+
+Data exploration includes:
+
+- Checking dataset dimensions.
+- Understanding column names.
+- Checking data types.
+- Identifying missing values.
+- Removing duplicate records.
+
+### 2. Data Preprocessing
+
+The dataset is cleaned to prepare it for recommendation.
+
+Important preprocessing steps:
+
+- Removing duplicate records.
+- Handling missing values.
+- Selecting useful movie features.
+- Extracting genre names.
+- Combining relevant text information.
+
+### 3. Natural Language Processing (NLP)
+
+NLP is used to clean and prepare movie-related text.
+
+The following techniques are applied:
+
+- Lowercase Conversion: Converts text into lowercase.
+- Tokenization: Splits text into individual words.
+- Punctuation Removal: Removes unnecessary symbols.
+- Stopword Removal: Removes common words such as "the", "is", and "a".
+- Lemmatization: Converts words into their base form.
+
+NLTK is used for text preprocessing.
+
+### 4. TF-IDF Vectorization
+
+TF-IDF stands for **Term Frequency–Inverse Document Frequency**.
+
+It converts textual information into numerical vectors.
+
+It identifies important words in movie descriptions and gives them numerical importance.
+
+The project uses:
+
+```python
+TfidfVectorizer(
+    max_features=50000,
+    ngram_range=(1, 2),
+    stop_words='english'
+)
+```
+
+The generated TF-IDF matrix contains:
+
+- 45,447 movie records.
+- 50,000 maximum features.
+- 1,554,732 stored non-zero elements.
+
+### 5. Cosine Similarity
+
+Cosine Similarity measures the similarity between two movie vectors.
+
+It compares movie content and calculates how similar two movies are.
+
+A higher similarity score indicates more similar movie content.
+
+The project uses:
+
+```python
+from sklearn.metrics.pairwise import cosine_similarity
+
+similarity = cosine_similarity(
+    tfidf_matrix[idx],
+    tfidf_matrix
+)
+```
+
+### 6. Movie Recommendation
+
+The recommendation function accepts a movie title and the number of recommendations required.
+
+```python
+def recommend(title, n=10):
+
+    if title not in indices:
+        return ['Movie not found']
+
+    idx = indices[title]
+
+    sim_score = cosine_similarity(
+        tfidf_matrix[idx],
+        tfidf_matrix
+    ).flatten()
+
+    similar_idx = sim_score.argsort()[::-1][1:n+1]
+
+    return df['title'].iloc[similar_idx]
+```
+
+The function:
+
+1. Accepts a movie title.
+2. Finds its corresponding index.
+3. Calculates similarity with other movies.
+4. Sorts movies by similarity.
+5. Returns the top recommended movies.
+
+---
+
+## 📈 Actual Project Output
+
+The following output is taken from the executed Jupyter Notebook.
+
+### Example: Movie Recommendation
+
+**Input:**
+
+```python
+recommend('Avatar', 5)
+```
+
+**Output:**
+
+```text
+26547                                  Avatar 2
+36003    The Flash 2 - Revenge of the Trickster
+20372                                    Désiré
+43983                       Nightmare City 2035
+28403                    France société anonyme
+
+Name: title, dtype: object
+```
+
+The system successfully returns five movie recommendations for the input movie `Avatar`.
+
+**Note:** Recommendations are based on content similarity, not personal user ratings.
+
+---
+
+## 💾 Model Saving
+
+The processed data and machine learning components are saved using Pickle.
+
+```python
+import pickle
+
+pickle.dump(
+    tfidf_matrix,
+    open('tfidf_matrix.pkl', 'wb')
+)
+
+pickle.dump(
+    indices,
+    open('indices.pkl', 'wb')
+)
+
+df.to_pickle('df.pkl')
+
+pickle.dump(
+    tfidf,
+    open('tfidf.pkl', 'wb')
+)
+```
+
+These files allow the processed components to be reused without repeating the entire preprocessing and vectorization process.
+
+---
+
+## ⚙️ Installation and Setup
+
+Follow these steps to run the project locally.
 
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/DOLLYRAJ012/Movie_recommendation.git
+git clone https://github.com/DOLLYRAJ012/Movie_Recommendation_System.git
 ```
 
-### 2. Navigate to the Project Folder
+### 2. Navigate to the Project Directory
 
 ```bash
-cd Movie_recommendation
+cd Movie_Recommendation_System
 ```
 
 ### 3. Install Required Libraries
 
 ```bash
-pip install pandas numpy scikit-learn jupyter notebook
+pip install pandas numpy matplotlib seaborn scikit-learn nltk jupyter
 ```
 
-### 4. Open Jupyter Notebook
+### 4. Download NLTK Resources
+
+```python
+import nltk
+
+nltk.download('stopwords')
+nltk.download('wordnet')
+```
+
+### 5. Start Jupyter Notebook
 
 ```bash
 jupyter notebook
 ```
 
-### 5. Run the Project
+### 6. Run the Project
 
-Open `first.ipynb` and execute the notebook cells in sequence.
-
-## 📈 Output
-
-The recommendation system identifies movies with similar content and generates movie suggestions based on similarity scores.
-
-**Expected workflow:**
+Open:
 
 ```text
-Movie Dataset
-      |
-      v
-Data Preprocessing
-      |
-      v
-Text Feature Extraction
-      |
-      v
-TF-IDF Vectorization
-      |
-      v
-Similarity Calculation
-      |
-      v
-Movie Recommendations
+movie_recommendation.ipynb
 ```
 
-The final output consists of movies recommended according to their content similarity.
+Execute all notebook cells in sequence to explore the dataset and generate movie recommendations.
+
+---
 
 ## 💡 Key Learnings
 
 Through this project, I gained practical experience in:
 
-- Data preprocessing and cleaning.
-- Working with real-world datasets.
-- Natural Language Processing fundamentals.
-- TF-IDF feature extraction.
+- Python programming.
+- Data cleaning and preprocessing.
+- Exploratory Data Analysis.
+- Natural Language Processing.
+- Text preprocessing techniques.
+- TF-IDF Vectorization.
+- Cosine Similarity.
 - Content-Based Recommendation Systems.
-- Similarity calculations.
-- Saving and loading machine learning components.
-- Developing projects using Python and Jupyter Notebook.
+- Machine Learning fundamentals.
+- Saving and loading models using Pickle.
+- Working with real-world datasets.
+
+---
 
 ## 🚀 Future Improvements
 
 - Develop an interactive web application using Streamlit.
-- Add movie posters and descriptions.
-- Improve recommendations using additional movie features.
-- Explore collaborative filtering.
+- Display movie posters and descriptions.
+- Add movie ratings and additional filtering options.
+- Improve recommendation quality using additional features.
+- Explore Collaborative Filtering.
 - Deploy the recommendation system online.
+
+---
 
 ## 👩‍💻 Author
 
 **Dolly Raj**
 
-Aspiring Data Analyst | Python | Data Science | Machine Learning
+Aspiring Data Analyst | Python | Data Analytics | Machine Learning
 
-- GitHub: [DOLLYRAJ012](https://github.com/DOLLYRAJ012)
-- Project Repository: [Movie Recommendation System](https://github.com/DOLLYRAJ012/Movie_recommendation)
+- GitHub: [https://github.com/DOLLYRAJ012](https://github.com/DOLLYRAJ012)
+- Project: [https://github.com/DOLLYRAJ012/Movie_Recommendation_System](https://github.com/DOLLYRAJ012/Movie_Recommendation_System)
 
 ---
 
-⭐ If you find this project interesting, feel free to explore the repository!
+## ⭐ Support
+
+If you find this project interesting, please consider giving it a ⭐ on GitHub!
+
+Thank you for visiting my project!
