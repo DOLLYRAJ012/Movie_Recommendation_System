@@ -4,7 +4,6 @@ A Content-Based Movie Recommendation System using Python, NLP, TF-IDF and Cosine
 
 🚀 **Live Demo:** [Click Here to Try the Movie Recommendation System](https://movierecommendationsystem-ug84d74rxcc2ucxiwexbch.streamlit.app/)
 
-Explore the application and discover movies based on your interests!
 ---
 
 ## 📌 Project Overview
