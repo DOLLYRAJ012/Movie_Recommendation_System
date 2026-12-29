@@ -1,6 +1,10 @@
 # 🎬 Movie Recommendation System
 
 A Content-Based Movie Recommendation System using Python, NLP, TF-IDF and Cosine Similarity.
+
+🚀 **Live Demo:** [Click Here to Try the Movie Recommendation System](https://movierecommendationsystem-ug84d74rxcc2ucxiwexbch.streamlit.app/)
+
+Explore the application and discover movies based on your interests!
 ---
 
 ## 📌 Project Overview
@@ -71,16 +75,14 @@ The main objective is to help users discover movies similar to the movies they a
 ```text
 Movie_Recommendation_System/
 │
+├── app.py
 ├── movie_recommendation.ipynb
-│
 ├── movies_metadata.csv
-│
-├── df.pkl
-├── indices.pkl
-├── tfidf.pkl
-├── tfidf_matrix.pkl
-│
-└── README.md
+├── similarity.pkl
+├── movie_list.pkl
+├── requirements.txt
+├── README.md
+└── .gitignore
 ```
 
 ### File Description
