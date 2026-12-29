@@ -1,8 +1,11 @@
-import streamlit as st
+﻿import streamlit as st
 import pandas as pd
+import numpy as np
 import pickle
+from pathlib import Path
 from sklearn.metrics.pairwise import cosine_similarity
-from difflib import get_close_matches
+import re
+from difflib import SequenceMatcher
 
 
 # ==========================================
@@ -182,16 +185,19 @@ section[data-testid="stSidebar"] {
 # LOAD MODEL FILES
 # ==========================================
 
+MODEL_DIR = Path(__file__).resolve().parent
+
+
 @st.cache_resource
 def load_models():
 
-    with open("df.pkl", "rb") as f:
+    with (MODEL_DIR / "df.pkl").open("rb") as f:
         df = pickle.load(f)
 
-    with open("indices.pkl", "rb") as f:
+    with (MODEL_DIR / "indices.pkl").open("rb") as f:
         indices = pickle.load(f)
 
-    with open("tfidf_matrix.pkl", "rb") as f:
+    with (MODEL_DIR / "tfidf_matrix.pkl").open("rb") as f:
         tfidf_matrix = pickle.load(f)
 
     return df, indices, tfidf_matrix
@@ -200,6 +206,10 @@ def load_models():
 try:
 
     df, indices, tfidf_matrix = load_models()
+    genre_sets = [
+        set(str(value).casefold().split()) if pd.notna(value) else set()
+        for value in df["genres"]
+    ]
 
 except Exception as e:
 
@@ -212,39 +222,54 @@ except Exception as e:
 # ==========================================
 
 def recommend(movie_name, n=10):
-
-    if movie_name not in indices:
+    """Return content-similar movies for a case-insensitive title."""
+    if not isinstance(movie_name, str) or not movie_name.strip():
         return []
 
-    idx = indices[movie_name]
+    try:
+        n = int(n)
+    except (TypeError, ValueError):
+        return []
+    if n <= 0:
+        return []
 
-    similarity_scores = cosine_similarity(
-        tfidf_matrix[idx],
-        tfidf_matrix
-    ).flatten()
+    title_key = " ".join(movie_name.casefold().split())
+    if title_key not in indices.index:
+        return []
 
-    # Exclude the selected movie itself
+    movie_idx = int(indices.loc[title_key])
+    source_title_key = " ".join(
+        str(df.iloc[movie_idx]["title"]).casefold().split()
+    )
+    content_scores = cosine_similarity(
+        tfidf_matrix[movie_idx], tfidf_matrix
+    ).ravel()
 
-    ranked_indices = similarity_scores.argsort()[::-1]
+    # Content remains the main signal; genre overlap provides a small tie-break.
+    source_genres = genre_sets[movie_idx]
+    genre_scores = []
+    for candidate_genres in genre_sets:
+        union = source_genres | candidate_genres
+        genre_scores.append(
+            len(source_genres & candidate_genres) / len(union) if union else 0.0
+        )
+    similarity_scores = 0.95 * content_scores + 0.05 * np.asarray(genre_scores)
 
+    # Exclude every row with this title, including duplicate movie records.
+    ranked_indices = (-similarity_scores).argsort(kind="stable")
     ranked_indices = [
-        i for i in ranked_indices if i != idx
+        i for i in ranked_indices
+        if " ".join(str(df.iloc[i]["title"]).casefold().split()) != source_title_key
     ][:n]
 
-    results = []
-
-    for i in ranked_indices:
-
-        movie = df.iloc[i]["title"]
-
-        if pd.notna(movie):
-
-            results.append({
-                "title": movie,
-                "similarity": similarity_scores[i]
-            })
-
-    return results
+    return [
+        {
+            "title": df.iloc[i]["title"],
+            "similarity": float(similarity_scores[i]),
+        }
+        for i in ranked_indices
+        if pd.notna(df.iloc[i]["title"])
+    ]
 
 
 # ==========================================
@@ -347,9 +372,35 @@ st.write(
 movie_list = df["title"].dropna().astype(str).unique().tolist()
 
 title_map = {
-    title.lower(): title
+    " ".join(title.casefold().split()): title
     for title in movie_list
 }
+
+
+def suggest_titles(query, titles, limit=15):
+    query_key = " ".join(query.casefold().split())
+    suggestions = []
+
+    for title in titles:
+        words = re.findall(r"[a-z0-9]+", title.casefold())
+        normalized_words = [
+            word[:-1] if word.endswith("s") and len(word) > 3 else word
+            for word in words
+        ]
+        scores = [
+            SequenceMatcher(None, query_key, word).ratio()
+            for word in normalized_words
+            if abs(len(query_key) - len(word)) <= 2
+        ]
+        best_score = max(scores, default=0)
+        if best_score >= 0.72:
+            suggestions.append((best_score, title))
+
+    suggestions.sort(
+        key=lambda item: (-item[0], abs(len(item[1]) - len(query_key)), item[1].casefold())
+    )
+    return [title for _, title in suggestions[:limit]]
+
 
 movie_name = st.text_input(
     "Search Movie",
@@ -362,9 +413,9 @@ with col1:
 
     number = st.slider(
         "Number of Recommendations",
-        min_value=5,
-        max_value=20,
-        value=10
+        min_value=1,
+        max_value=8,
+        value=5
     )
 
 with col2:
@@ -390,28 +441,17 @@ if search_button:
 
     else:
 
-        search_title = movie_name.strip().lower()
+        search_title = " ".join(movie_name.casefold().split())
         selected_movie = title_map.get(search_title)
 
         if selected_movie is None:
-
-            matches = get_close_matches(
-                search_title,
-                list(title_map.keys()),
-                n=1,
-                cutoff=0.6
-            )
-
-            if matches:
-                selected_movie = title_map[matches[0]]
-
-                st.info(
-                    f"Showing recommendations for: {selected_movie}"
-                )
-
-        if selected_movie is None:
-
-            st.error("Movie not found. Please try another title.")
+            suggestions = suggest_titles(movie_name, movie_list)
+            st.warning(f"Sorry, I couldn't find an exact match for '{movie_name.strip()}'.")
+            if suggestions:
+                st.info("Did you mean one of these?\n" + "\n".join(f"- {title}" for title in suggestions))
+                st.caption("Choose a title from the suggestions and enter it in the search box.")
+            else:
+                st.caption("Please check the spelling or try another movie title.")
 
         else:
 
